@@ -10,12 +10,18 @@ from research_graph.models import check_id
 
 
 def tickets(path):
+    digest, rows, _ = _read_tickets(path)
+    return digest, rows
+
+
+def _read_tickets(path):
     raw = path.read_bytes()
     reader = csv.DictReader(StringIO(raw.decode("utf-8-sig")))
     columns = ["id", "text", "label", "source", "split"]
     if reader.fieldnames != columns:
         raise ValueError(f"Expected columns {columns}")
     rows, texts, seen = {}, {}, {}
+    sources = set()
     for row in reader:
         if None in row or not all(v and v.strip() for v in row.values()):
             raise ValueError(f"Incomplete CSV line {reader.line_num}")
@@ -26,6 +32,7 @@ def tickets(path):
         if key in seen and seen[key] != row:
             raise ValueError(f"Conflicting row {key}")
         seen[key] = row
+        sources.add(row["source"])
         text = " ".join(row["text"].casefold().split())
         if text in texts:
             if texts[text] != (row["label"], row["split"]):
@@ -35,11 +42,11 @@ def tickets(path):
         texts[text] = (row["label"], row["split"])
     if not rows:
         raise ValueError("Empty dataset")
-    return hashlib.sha256(raw).hexdigest(), list(rows.values())
+    return hashlib.sha256(raw).hexdigest(), list(rows.values()), sources
 
 
 def dataset(graph, path, recorded_at):
-    digest, rows = tickets(path)
+    digest, rows, sources = _read_tickets(path)
     version = "tickets-" + digest
     source = f"sha256:{digest}"
 
@@ -54,13 +61,19 @@ def dataset(graph, path, recorded_at):
     if version not in graph.nodes:
         add(version, "DatasetVersion", path.name, sha256=digest, rows=len(rows))
         graph.link("tickets", "HAS_VERSION", version)
-        for i, name in enumerate(sorted({r["source"] for r in rows})):
-            key = f"{version}-source-{i}"
-            add(key, "DataSource", name)
-            graph.link(version, "COLLECTED_FROM", key)
         for split, count in Counter(r["split"] for r in rows).items():
             add(f"{version}-{split}", "DataSplit", split, rows=count)
             graph.link(version, "HAS_SPLIT", f"{version}-{split}")
+
+    # Re-importing an older snapshot restores missing sources without renumbering them.
+    known = {graph.nodes[k]["label"] for k in graph.related(version, "COLLECTED_FROM")}
+    index = 0
+    for name in sorted(sources - known):
+        while f"{version}-source-{index}" in graph.nodes:
+            index += 1
+        key = f"{version}-source-{index}"
+        add(key, "DataSource", name)
+        graph.link(version, "COLLECTED_FROM", key)
     return version, rows
 
 
