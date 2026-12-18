@@ -124,6 +124,37 @@ class CoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "leakage"):
                 tickets(bad)
 
+    def test_csv_keeps_sources_of_duplicate_texts(self):
+        graph = Graph()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "channels.csv"
+            path.write_text(
+                "id,text,label,source,split\n"
+                "1,Missing invoice,billing,email,train\n"
+                "2,missing  INVOICE,billing,chat,train\n"
+                "3,Missing invoice,billing,chat,train\n"
+            )
+            version, rows = dataset(graph, path, "2026-01-01T00:00:00Z")
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(graph.nodes[version]["properties"]["rows"], 1)
+            split = graph.related(version, "HAS_SPLIT")[0]
+            self.assertEqual(graph.nodes[split]["properties"]["rows"], 1)
+            sources = graph.related(version, "COLLECTED_FROM")
+            self.assertEqual(sorted(graph.nodes[k]["label"] for k in sources), ["chat", "email"])
+            before = graph.dump()
+            dataset(graph, path, "2026-01-02T00:00:00Z")
+            self.assertEqual(graph.dump(), before)
+
+            # An earlier import kept only the first channel. Replay repairs its lineage.
+            missing = next(k for k in sources if graph.nodes[k]["label"] == "chat")
+            graph.edges.remove((version, "COLLECTED_FROM", missing))
+            del graph.nodes[missing]
+            dataset(graph, path, "2026-01-03T00:00:00Z")
+            restored = graph.related(version, "COLLECTED_FROM")
+            self.assertEqual(sorted(graph.nodes[k]["label"] for k in restored), ["chat", "email"])
+            self.assertEqual(graph.nodes[version]["properties"]["rows"], 1)
+            graph.validate()
+
     def test_metrics(self):
         rows = [dict(text="a", label="yes"), dict(text="b", label="no")]
         scores = benchmark(lambda batch: ["yes"] * len(batch), rows, "batch")

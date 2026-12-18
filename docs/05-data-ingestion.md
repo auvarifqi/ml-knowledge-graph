@@ -13,8 +13,10 @@ uv run research-graph query dataset-lineage --name lab
 Use UTF-8 with the exact [header](../templates/dataset.csv). IDs are stable strings.
 Split values are `train`, `validation` and `test`. The importer hashes original bytes,
 normalizes case and whitespace for duplicate detection, drops repeated equivalent
-examples and rejects label conflicts or duplicate text across splits. Inspect the
-printed version ID. Re-importing identical bytes keeps the existing version.
+examples and rejects label conflicts or duplicate text across splits. If the same
+ticket appears in chat and email, it counts once in its split and the version links
+to both sources. Inspect the printed version ID. Re-importing identical bytes keeps
+the existing version and restores source links missed by earlier imports.
 A different export produces a new digest even if its semantics are unchanged.
 
 ## Connect an existing run
