@@ -1,0 +1,35 @@
+name: Research graph CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEO4J_PASSWORD: ephemeral-ci-database
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+      - run: uv run ruff check .
+      - run: docker compose up -d --wait --wait-timeout 160
+      - run: uv run pytest -q
+      - name: Exercise the documented commands
+        run: |
+          uv run research-graph demo
+          uv run research-graph validate
+          uv run research-graph evaluate
+          uv run research-graph query best-model
+          uv run research-graph report --milestone M1
+          uv run research-graph import-csv templates/dataset.csv --name tutorial
+          uv run research-graph import-jsonl templates/experiment.jsonl --name tutorial
+          uv run research-graph demo --backend neo4j
+          uv run research-graph evaluate --backend neo4j
+          uv build
+      - if: always()
+        run: docker compose down -v

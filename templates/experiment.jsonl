@@ -1,0 +1,2 @@
+{"id":"trial-01","type":"Experiment","label":"First baseline","properties":{"status":"completed"},"source":"log-01","verified":true,"kind":"observation","valid_from":"2026-01-01T00:00:00Z","recorded_at":"2026-01-02T00:00:00Z","edges":[{"relation":"TRAINED_WITH","target":"bayes"}]}
+{"id":"bayes","type":"TrainingMethod","label":"Naive Bayes","properties":{},"source":"log-01","verified":true,"kind":"observation","valid_from":"2026-01-01T00:00:00Z","recorded_at":"2026-01-02T00:00:00Z"}

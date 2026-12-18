@@ -1,0 +1,4 @@
+id,text,label,source,split
+001,Please fix my invoice,billing,synthetic,train
+002,The invoice has a wrong total,billing,synthetic,validation
+003,Can you email the invoice,billing,synthetic,test

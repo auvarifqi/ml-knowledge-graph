@@ -1,0 +1,50 @@
+id,text,label,source,split
+billing0,invoice total is wrong,billing,simulated-chat,train
+billing1,charged twice for my order,billing,simulated-mail,train
+billing2,refund a duplicate charge,billing,simulated-chat,train
+billing3,send a receipt for payment,billing,simulated-mail,train
+billing4,payment card was declined,billing,simulated-chat,train
+billing5,incorrect amount on bill,billing,simulated-mail,train
+billing6,refund my monthly payment,billing,simulated-chat,train
+billing7,invoice missing tax details,billing,simulated-mail,train
+billing8,duplicate invoice charge,billing,simulated-chat,validation
+billing9,my card payment failed,billing,simulated-mail,validation
+billing10,please refund this order,billing,simulated-chat,validation
+billing11,receipt shows wrong amount,billing,simulated-mail,validation
+billing12,why was my payment declined,billing,simulated-chat,test
+billing13,need a tax invoice,billing,simulated-mail,test
+billing14,check the charge on this receipt,billing,simulated-chat,test
+billing15,refund my duplicate bill,billing,simulated-mail,test
+access0,password reset link expired,access,simulated-chat,train
+access1,unlock my login,access,simulated-mail,train
+access2,cannot sign in,access,simulated-chat,train
+access3,reset two factor authentication,access,simulated-mail,train
+access4,lost my login code,access,simulated-chat,train
+access5,forgot my password,access,simulated-mail,train
+access6,account locked after sign in,access,simulated-chat,train
+access7,authentication code never arrived,access,simulated-mail,train
+access8,password link not working,access,simulated-chat,validation
+access9,unlock my account,access,simulated-mail,validation
+access10,sign in code expired,access,simulated-chat,validation
+access11,cannot reset authentication,access,simulated-mail,validation
+access12,need a new login code,access,simulated-chat,test
+access13,reset password please,access,simulated-mail,test
+access14,two factor code missing,access,simulated-chat,test
+access15,locked out after reset,access,simulated-mail,test
+delivery0,track the shipment,delivery,simulated-chat,train
+delivery1,package has not arrived,delivery,simulated-mail,train
+delivery2,change shipping address,delivery,simulated-chat,train
+delivery3,late delivery of parcel,delivery,simulated-mail,train
+delivery4,courier lost my order,delivery,simulated-chat,train
+delivery5,update the delivery address,delivery,simulated-mail,train
+delivery6,no tracking number,delivery,simulated-chat,train
+delivery7,package arrived damaged,delivery,simulated-mail,train
+delivery8,parcel has not arrived,delivery,simulated-chat,validation
+delivery9,shipping address is wrong,delivery,simulated-mail,validation
+delivery10,courier tracking update,delivery,simulated-chat,validation
+delivery11,track my late delivery,delivery,simulated-mail,validation
+delivery12,order delivery is delayed,delivery,simulated-chat,test
+delivery13,need parcel tracking number,delivery,simulated-mail,test
+delivery14,change my package address,delivery,simulated-chat,test
+delivery15,where is the shipment,delivery,simulated-mail,test
+duplicate,Track the shipment,delivery,simulated-chat,train
